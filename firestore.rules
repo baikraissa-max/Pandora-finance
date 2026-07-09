@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Common helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    function isIncomingDocOwner() {
+      return isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Validation for document IDs to prevent injection
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128;
+    }
+
+    // Rules for Users collection
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) 
+        && request.resource.data.uid == userId;
+      allow delete: if isOwner(userId);
+    }
+
+    // Rules for Transactions collection
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() 
+        && isIncomingDocOwner()
+        && request.resource.data.id == transactionId;
+      allow update: if isAuthenticated() 
+        && isDocOwner()
+        && isIncomingDocOwner()
+        && request.resource.data.id == transactionId;
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Rules for Budgets collection
+    match /budgets/{budgetId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() 
+        && isIncomingDocOwner()
+        && request.resource.data.id == budgetId;
+      allow update: if isAuthenticated() 
+        && isDocOwner()
+        && isIncomingDocOwner()
+        && request.resource.data.id == budgetId;
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Rules for Savings collection
+    match /savings/{savingId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() 
+        && isIncomingDocOwner()
+        && request.resource.data.id == savingId;
+      allow update: if isAuthenticated() 
+        && isDocOwner()
+        && isIncomingDocOwner()
+        && request.resource.data.id == savingId;
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Rules for Bills collection
+    match /bills/{billId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() 
+        && isIncomingDocOwner()
+        && request.resource.data.id == billId;
+      allow update: if isAuthenticated() 
+        && isDocOwner()
+        && isIncomingDocOwner()
+        && request.resource.data.id == billId;
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+
+    // Rules for Notifications collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() 
+        && isIncomingDocOwner()
+        && request.resource.data.id == notificationId;
+      allow update: if isAuthenticated() 
+        && isDocOwner()
+        && isIncomingDocOwner()
+        && request.resource.data.id == notificationId;
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+  }
+}

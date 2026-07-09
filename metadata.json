@@ -1,0 +1,6 @@
+{
+  "name": "Pandora Finance",
+  "description": "Premium personal finance manager with secure cloud persistence, financial calculators, calendar bill schedules, and server-side Gemini AI insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
